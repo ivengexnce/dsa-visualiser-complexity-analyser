@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { SortingVisualizer } from './components/SortingVisualizer';
 import { EmpiricalChart } from './components/EmpiricalChart';
 import { KnapsackVisualizer } from './components/KnapsackVisualizer';
+import { GraphPathfindingVisualizer } from './components/GraphPathfindingVisualizer';
 import { BarChart3, GitFork, Cpu } from 'lucide-react';
 
 export const App: React.FC = () => {
-  const [tab, setTab] = useState<'sorting' | 'empirical' | 'knapsack'>('sorting');
+  const [tab, setTab] = useState<'sorting' | 'empirical' | 'knapsack' | 'graph'>('sorting');
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
@@ -39,6 +40,12 @@ export const App: React.FC = () => {
           >
             0/1 Knapsack DP
           </button>
+          <button
+            onClick={() => setTab('graph')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-medium transition ${tab === 'graph' ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white'}`}
+          >
+            Graph Pathfinding
+          </button>
         </div>
       </header>
 
@@ -46,6 +53,7 @@ export const App: React.FC = () => {
         {tab === 'sorting' && <SortingVisualizer />}
         {tab === 'empirical' && <EmpiricalChart />}
         {tab === 'knapsack' && <KnapsackVisualizer />}
+        {tab === 'graph' && <GraphPathfindingVisualizer />}
       </main>
     </div>
   );
