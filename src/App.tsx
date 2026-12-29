@@ -3,7 +3,6 @@ import { SortingVisualizer } from './components/SortingVisualizer';
 import { EmpiricalChart } from './components/EmpiricalChart';
 import { KnapsackVisualizer } from './components/KnapsackVisualizer';
 import { GraphPathfindingVisualizer } from './components/GraphPathfindingVisualizer';
-import { BarChart3, GitFork, Cpu } from 'lucide-react';
 
 export const App: React.FC = () => {
   const [tab, setTab] = useState<'sorting' | 'empirical' | 'knapsack' | 'graph'>('sorting');
