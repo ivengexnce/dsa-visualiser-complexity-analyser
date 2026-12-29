@@ -16,6 +16,40 @@ function createEmptyGrid(): CellState[][] {
   return g;
 }
 
+class MinHeap<T extends { f: number }> {
+  private data: T[] = [];
+  get size(): number { return this.data.length; }
+  push(val: T): void {
+    this.data.push(val);
+    let i = this.data.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (this.data[p].f <= this.data[i].f) break;
+      [this.data[p], this.data[i]] = [this.data[i], this.data[p]];
+      i = p;
+    }
+  }
+  pop(): T | undefined {
+    if (this.data.length === 0) return undefined;
+    const top = this.data[0];
+    const last = this.data.pop()!;
+    if (this.data.length > 0) {
+      this.data[0] = last;
+      let i = 0;
+      while (true) {
+        let smallest = i;
+        const l = 2 * i + 1, r = 2 * i + 2;
+        if (l < this.data.length && this.data[l].f < this.data[smallest].f) smallest = l;
+        if (r < this.data.length && this.data[r].f < this.data[smallest].f) smallest = r;
+        if (smallest === i) break;
+        [this.data[i], this.data[smallest]] = [this.data[smallest], this.data[i]];
+        i = smallest;
+      }
+    }
+    return top;
+  }
+}
+
 export const GraphPathfindingVisualizer: React.FC = () => {
   const [grid, setGrid] = useState<CellState[][]>(() => createEmptyGrid());
   const [algo, setAlgo] = useState<Algo>('astar');
@@ -58,13 +92,16 @@ export const GraphPathfindingVisualizer: React.FC = () => {
     const parent = new Map<string, [number, number]>();
     const visitedOrder: [number, number][] = [];
     const seen = new Set<string>();
-    const pq: { r: number; c: number; f: number }[] = [{ r: START[0], c: START[1], f: 0 }];
+    const heap = new MinHeap<{ r: number; c: number; f: number }>();
+    const bfsQueue: { r: number; c: number; f: number }[] = [];
+    if (algo === 'bfs') bfsQueue.push({ r: START[0], c: START[1], f: 0 });
+    else heap.push({ r: START[0], c: START[1], f: 0 });
+
     const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
     let found = false;
 
-    while (pq.length > 0) {
-      if (algo !== 'bfs') pq.sort((a, b) => a.f - b.f);
-      const curr = pq.shift()!;
+    while ((algo === 'bfs' ? bfsQueue.length : heap.size) > 0) {
+      const curr = (algo === 'bfs' ? bfsQueue.shift() : heap.pop())!;
       const ck = key(curr.r, curr.c);
       if (seen.has(ck)) continue;
       seen.add(ck);
@@ -87,7 +124,9 @@ export const GraphPathfindingVisualizer: React.FC = () => {
           dist.set(nk, ng);
           parent.set(nk, [curr.r, curr.c]);
           const h = algo === 'astar' ? Math.abs(END[0] - nr) + Math.abs(END[1] - nc) : 0;
-          pq.push({ r: nr, c: nc, f: ng + h });
+          const node = { r: nr, c: nc, f: ng + h };
+          if (algo === 'bfs') bfsQueue.push(node);
+          else heap.push(node);
         }
       }
     }
